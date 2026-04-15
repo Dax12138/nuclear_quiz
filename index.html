@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>注册核安全工程师刷题系统</title>
+<style>
+:root {
+  --primary: #2563eb;
+  --primary-light: #dbeafe;
+  --success: #16a34a;
+  --success-light: #dcfce7;
+  --danger: #dc2626;
+  --danger-light: #fee2e2;
+  --warning: #d97706;
+  --warning-light: #fef3c7;
+  --gray-50: #f9fafb;
+  --gray-100: #f3f4f6;
+  --gray-200: #e5e7eb;
+  --gray-300: #d1d5db;
+  --gray-500: #6b7280;
+  --gray-700: #374151;
+  --gray-900: #111827;
+  --radius: 12px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  background: var(--gray-50);
+  color: var(--gray-900);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+.app { max-width: 720px; margin: 0 auto; padding: 16px; padding-bottom: 80px; }
+
+/* 顶部导航 */
+.header {
+  background: linear-gradient(135deg, #1e40af, #2563eb);
+  color: white;
+  padding: 20px 24px;
+  border-radius: var(--radius);
+  margin-bottom: 20px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 4px 12px rgba(37,99,235,0.3);
+}
+.header h1 { font-size: 18px; font-weight: 700; }
+.header .subtitle { font-size: 13px; opacity: 0.85; margin-top: 2px; }
+
+/* 首页 */
+.subject-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+.subject-card {
+  background: white;
+  border-radius: var(--radius);
+  padding: 20px 16px;
+  text-align: center;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: all 0.2s;
+  border: 2px solid transparent;
+}
+.subject-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.12); }
+.subject-card.active { border-color: var(--primary); }
+.subject-card .icon { font-size: 32px; margin-bottom: 8px; }
+.subject-card .name { font-size: 14px; font-weight: 600; color: var(--gray-900); }
+.subject-card .count { font-size: 12px; color: var(--gray-500); margin-top: 4px; }
+
+.stats-bar {
+  background: white;
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow);
+  margin-bottom: 20px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  text-align: center;
+}
+.stat-item .num { font-size: 24px; font-weight: 700; color: var(--primary); }
+.stat-item .label { font-size: 11px; color: var(--gray-500); }
+
+/* 设置面板 */
+.settings-panel {
+  background: white;
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+  margin-bottom: 20px;
+}
+.settings-panel h3 { font-size: 15px; font-weight: 600; margin-bottom: 16px; }
+.option-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--gray-100);
+}
+.option-row:last-child { border-bottom: none; }
+.option-row label { font-size: 14px; color: var(--gray-700); }
+
+/* 按钮 */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s;
+}
+.btn-primary { background: var(--primary); color: white; }
+.btn-primary:hover { background: #1d4ed8; }
+.btn-success { background: var(--success); color: white; }
+.btn-success:hover { background: #15803d; }
+.btn-danger { background: white; color: var(--danger); border: 1px solid var(--gray-200); }
+.btn-danger:hover { background: var(--danger-light); }
+.btn-block { width: 100%; }
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+
+/* 选择器 */
+select, input[type="number"] {
+  padding: 6px 10px;
+  border: 1px solid var(--gray-300);
+  border-radius: 6px;
+  font-size: 13px;
+  color: var(--gray-700);
+  background: white;
+}
+
+/* 题目卡片 */
+.question-card {
+  background: white;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+.question-header {
+  padding: 12px 16px;
+  background: var(--gray-50);
+  border-bottom: 1px solid var(--gray-200);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.question-meta { font-size: 12px; color: var(--gray-500); }
+.question-type {
+  font-size: 11px; padding: 2px 8px; border-radius: 10px; font-weight: 600;
+}
+.type-single { background: var(--primary-light); color: var(--primary); }
+.type-multi { background: var(--warning-light); color: var(--warning); }
+.type-unknown { background: var(--gray-100); color: var(--gray-500); }
+
+.question-body { padding: 16px; }
+.question-text { font-size: 15px; font-weight: 500; margin-bottom: 16px; line-height: 1.7; }
+.question-chapter { font-size: 12px; color: var(--gray-500); margin-bottom: 12px; padding: 6px 10px; background: var(--gray-50); border-radius: 6px; }
+
+.options-list { display: flex; flex-direction: column; gap: 8px; }
+.option-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 12px;
+  border: 2px solid var(--gray-200);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s;
+  user-select: none;
+}
+.option-item:hover { border-color: var(--primary); background: var(--primary-light); }
+.option-item.selected { border-color: var(--primary); background: var(--primary-light); }
+.option-item.correct { border-color: var(--success); background: var(--success-light); }
+.option-item.wrong { border-color: var(--danger); background: var(--danger-light); }
+.option-item.disabled { pointer-events: none; }
+.option-item.missed { border-color: var(--warning); background: var(--warning-light); }
+
+.option-label {
+  width: 24px; height: 24px; min-width: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--gray-300);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; color: var(--gray-500);
+}
+.option-item.selected .option-label { border-color: var(--primary); background: var(--primary); color: white; }
+.option-item.correct .option-label { border-color: var(--success); background: var(--success); color: white; }
+.option-item.wrong .option-label { border-color: var(--danger); background: var(--danger); color: white; }
+.option-item.missed .option-label { border-color: var(--warning); background: var(--warning); color: white; }
+
+.option-text { font-size: 14px; padding-top: 2px; line-height: 1.5; }
+
+/* 答题反馈 */
+.feedback {
+  margin: 12px 16px 16px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  display: none;
+}
+.feedback.show { display: block; }
+.feedback.correct { background: var(--success-light); color: #15803d; }
+.feedback.wrong { background: var(--danger-light); color: #b91c1c; }
+
+/* 多选确认按钮 */
+.multi-confirm {
+  margin: 12px 16px;
+  display: none;
+}
+.multi-confirm.show { display: block; }
+
+/* 进度条 */
+.progress-bar {
+  height: 4px;
+  background: var(--gray-200);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--primary);
+  transition: width 0.3s;
+}
+
+/* 底部操作栏 */
+.bottom-bar {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: white;
+  border-top: 1px solid var(--gray-200);
+  padding: 10px 16px;
+  display: flex; gap: 8px; justify-content: center;
+  z-index: 100;
+  box-shadow: 0 -2px 8px rgba(0,0,0,0.06);
+}
+
+/* 结果页 */
+.result-card {
+  background: white;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 24px;
+  text-align: center;
+  margin-bottom: 20px;
+}
+.result-score { font-size: 48px; font-weight: 800; color: var(--primary); }
+.result-label { font-size: 14px; color: var(--gray-500); margin-top: 4px; }
+.result-detail {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 16px; margin-top: 20px; padding-top: 20px;
+  border-top: 1px solid var(--gray-100);
+}
+.result-item .num { font-size: 20px; font-weight: 700; }
+.result-item .label { font-size: 11px; color: var(--gray-500); }
+
+/* 错题本 */
+.wrong-item {
+  background: white;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+.wrong-item .wi-header {
+  padding: 10px 16px;
+  background: var(--danger-light);
+  cursor: pointer;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.wrong-item .wi-header .wi-q { font-size: 13px; color: #991b1b; font-weight: 500; }
+.wrong-item .wi-body {
+  padding: 12px 16px;
+  display: none;
+  font-size: 13px;
+}
+.wrong-item.open .wi-body { display: block; }
+.wrong-item .wi-answer { color: var(--success); font-weight: 600; margin-top: 8px; }
+.wrong-item .wi-your { color: var(--danger); margin-top: 4px; }
+
+/* 空状态 */
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--gray-500);
+}
+.empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+
+/* Toast */
+.toast {
+  position: fixed;
+  top: 20px; left: 50%; transform: translateX(-50%);
+  background: var(--gray-900); color: white;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 13px;
+  z-index: 999;
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+.toast.show { opacity: 1; }
+
+/* 标签导航 */
+.tab-bar {
+  display: flex; gap: 0;
+  background: white;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+.tab-item {
+  flex: 1;
+  padding: 12px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--gray-500);
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s;
+}
+.tab-item.active { color: var(--primary); border-bottom-color: var(--primary); }
+.tab-item:hover { color: var(--primary); }
+
+.loading {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--gray-500);
+}
+.loading .spinner {
+  width: 32px; height: 32px;
+  border: 3px solid var(--gray-200);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin: 0 auto 12px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@media (max-width: 400px) {
+  .app { padding: 8px; }
+  .subject-cards { grid-template-columns: 1fr; }
+  .stats-bar { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <!-- 加载状态 -->
+  <div class="app" id="loading-page">
+    <div class="loading">
+      <div class="spinner"></div>
+      <p>正在加载题库...</p>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== 数据管理 =====
+const STORAGE_KEY = 'nuclear_quiz_v1';
+const LABELS = ['A','B','C','D','E','F'];
+
+let state = {
+  view: 'home', // home | quiz | result | wrong
+  questions: [],       // 当前所有题目
+  currentBatch: [],    // 当前答题批次
+  currentIndex: 0,     // 当前题号(在batch中)
+  selectedOptions: [], // 当前选中的选项索引
+  answered: false,     // 当前题是否已答
+  mode: 'all',         // all | single | multi
+  batchSize: 20,
+  subject: 'law',      // law | comprehensive | practice
+  // 统计
+  stats: {
+    law: { total: 0, correct: 0, wrong: 0, count: 0 },
+    comprehensive: { total: 0, correct: 0, wrong: 0, count: 0 },
+    practice: { total: 0, correct: 0, wrong: 0, count: 0 },
+  },
+  // 错题本
+  wrongBook: { law: [], comprehensive: [], practice: [] },
+  // 今日答题
+  todayCount: 0,
+  todayDate: '',
+};
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      Object.assign(state, parsed);
+    }
+  } catch(e) {}
+  // 重置今日计数
+  const today = new Date().toISOString().slice(0, 10);
+  if (state.todayDate !== today) {
+    state.todayCount = 0;
+    state.todayDate = today;
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch(e) {}
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+// ===== 题库加载 =====
+const SUBJECT_CONFIG = {
+  law: { filename: 'questions_law.json', label: '核安全相关法律法规', subjectField: '核安全相关法律法规' },
+  comprehensive: { filename: 'questions_comprehensive.json', label: '核安全综合知识', subjectField: '核安全综合知识' },
+  practice: { filename: 'questions_practice.json', label: '核安全专业实务', subjectField: null },
+};
+
+async function loadQuestions(subject) {
+  const config = SUBJECT_CONFIG[subject];
+  if (!config) return [];
+  if (state.questions.length > 0 && state.questions[0]._subjectKey === subject) {
+    return state.questions;
+  }
+  try {
+    const resp = await fetch(config.filename);
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const data = await resp.json();
+    // 标准化格式：practice题库的字段名和前两个不同
+    const normalized = data.map(q => {
+      // practice: answer是"AB"格式，options是{A:"...", B:"..."}对象
+      // law/comprehensive: answer是"A"，options是数组，correctOptions已预设
+      if (subject === 'practice') {
+        const optionKeys = Object.keys(q.options || {}).sort();
+        const optionsArr = optionKeys.map(k => q.options[k]);
+        const correctIndices = [];
+        const ansLetters = (q.answer || '').toUpperCase().split('');
+        for (const letter of ansLetters) {
+          const idx = optionKeys.indexOf(letter);
+          if (idx >= 0) correctIndices.push(idx);
+        }
+        return {
+          id: q.id,
+          type: q.type === '多选' ? 'multi' : 'single',
+          question: q.question,
+          options: optionsArr,
+          correctOptions: correctIndices,
+          chapter: q.section || q.chapter || '',
+          subject: config.label,
+          explanation: q.explanation || '',
+          _subjectKey: subject,
+        };
+      } else {
+        return {
+          ...q,
+          _subjectKey: subject,
+        };
+      }
+    });
+    state.questions = normalized;
+    state.stats[subject].total = normalized.length;
+    saveState();
+    return normalized;
+  } catch(e) {
+    showToast('题库加载失败: ' + e.message);
+    return [];
+  }
+}
+
+// ===== 获取题目池 =====
+function getQuestionPool(subject, mode) {
+  let pool = state.questions.filter(q => q._subjectKey === subject);
+  if (mode === 'single') pool = pool.filter(q => q.type === 'single');
+  else if (mode === 'multi') pool = pool.filter(q => q.type === 'multi');
+  return pool;
+}
+
+// 随机抽取
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ===== 渲染 =====
+function render() {
+  const app = document.getElementById('app');
+  switch(state.view) {
+    case 'home': app.innerHTML = renderHome(); break;
+    case 'quiz': app.innerHTML = renderQuiz(); break;
+    case 'result': app.innerHTML = renderResult(); break;
+    case 'wrong': app.innerHTML = renderWrongBook(); break;
+  }
+  bindEvents();
+}
+
+function renderHome() {
+  const lawStats = state.stats.law;
+  const compStats = state.stats.comprehensive;
+  const pracStats = state.stats.practice;
+  const totalWrong = state.wrongBook.law.length + state.wrongBook.comprehensive.length + state.wrongBook.practice.length;
+  const lawRate = lawStats.count > 0 ? Math.round(lawStats.correct / lawStats.count * 100) : 0;
+  const compRate = compStats.count > 0 ? Math.round(compStats.correct / compStats.count * 100) : 0;
+  const pracRate = pracStats.count > 0 ? Math.round(pracStats.correct / pracStats.count * 100) : 0;
+
+  return `
+    <div class="app">
+      <div class="header">
+        <h1>☢️ 注册核安全工程师刷题系统</h1>
+        <div class="subtitle">法规${lawStats.total}题 | 综合${compStats.total}题 | 实务${pracStats.total}题 | 共${lawStats.total+compStats.total+pracStats.total}题</div>
+      </div>
+
+      <div class="stats-bar">
+        <div class="stat-item">
+          <div class="num">${state.todayCount}</div>
+          <div class="label">今日已刷</div>
+        </div>
+        <div class="stat-item">
+          <div class="num">${totalWrong}</div>
+          <div class="label">错题总数</div>
+        </div>
+        <div class="stat-item">
+          <div class="num" style="font-size:18px;">${lawRate}% / ${compRate}% / ${pracRate}%</div>
+          <div class="label">法规/综合/实务 正确率</div>
+        </div>
+      </div>
+
+      <div class="tab-bar" id="subject-tabs">
+        <div class="tab-item ${state.subject==='law'?'active':''}" data-subject="law">📚 法律法规</div>
+        <div class="tab-item ${state.subject==='comprehensive'?'active':''}" data-subject="comprehensive">📖 综合知识</div>
+        <div class="tab-item ${state.subject==='practice'?'active':''}" data-subject="practice">📝 专业实务</div>
+      </div>
+
+      <div class="settings-panel">
+        <h3>⚙️ 答题设置</h3>
+        <div class="option-row">
+          <label>题型</label>
+          <select id="mode-select">
+            <option value="all">全部题目</option>
+            <option value="single" ${state.mode==='single'?'selected':''}>仅单选题</option>
+            <option value="multi" ${state.mode==='multi'?'selected':''}>仅多选题</option>
+          </select>
+        </div>
+        <div class="option-row">
+          <label>每次题数</label>
+          <select id="batch-select">
+            ${[10,20,30,50,100].map(n => `<option value="${n}" ${state.batchSize===n?'selected':''}>${n} 题</option>`).join('')}
+          </select>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;margin-bottom:20px;">
+        <button class="btn btn-primary btn-block" id="btn-start">🚀 开始刷题</button>
+      </div>
+
+      <div style="display:flex;gap:10px;margin-bottom:20px;">
+        <button class="btn btn-danger btn-block" id="btn-wrong">❌ 错题本 (${totalWrong})</button>
+      </div>
+
+      <div style="display:flex;gap:10px;margin-bottom:20px;">
+        <button class="btn btn-block" id="btn-wrong-quiz" style="background:#fef3c7;color:#92400e;border:1px solid #fbbf24;">🔄 错题重练 (${totalWrong})</button>
+      </div>
+
+      <div style="display:flex;gap:10px;margin-bottom:20px;">
+        <button class="btn btn-danger btn-sm" id="btn-clear-stats" style="margin-left:auto;">重置统计</button>
+        <button class="btn btn-danger btn-sm" id="btn-clear-wrong">清空错题</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderQuiz() {
+  if (state.currentBatch.length === 0) {
+    return `<div class="app"><div class="empty-state"><div class="icon">📭</div><p>没有符合条件的题目</p><button class="btn btn-primary" onclick="state.view='home';render();">返回首页</button></div></div>`;
+  }
+  const q = state.currentBatch[state.currentIndex];
+  const progress = ((state.currentIndex) / state.currentBatch.length * 100).toFixed(1);
+  const isMulti = q.type === 'multi';
+
+  let optionsHtml = q.options.map((opt, i) => {
+    let cls = 'option-item';
+    if (state.answered) {
+      cls += ' disabled';
+      const isCorrect = q.correctOptions.includes(i);
+      const isSelected = state.selectedOptions.includes(i);
+      if (isCorrect && isSelected) cls += ' correct';
+      else if (!isCorrect && isSelected) cls += ' wrong';
+      else if (isCorrect && !isSelected) cls += ' missed';
+    } else {
+      if (state.selectedOptions.includes(i)) cls += ' selected';
+    }
+    return `<div class="${cls}" data-index="${i}">
+      <div class="option-label">${LABELS[i]}</div>
+      <div class="option-text">${escapeHtml(opt)}</div>
+    </div>`;
+  }).join('');
+
+  let feedbackHtml = '';
+  if (state.answered) {
+    const isCorrect = arraysEqual(state.selectedOptions.sort(), q.correctOptions.sort());
+    const correctText = q.correctOptions.map(i => LABELS[i]).join(', ');
+    if (isCorrect) {
+      feedbackHtml = `<div class="feedback show correct">✅ 回答正确！正确答案：${correctText}</div>`;
+    } else {
+      const yourText = state.selectedOptions.map(i => LABELS[i]).join(', ') || '未作答';
+      feedbackHtml = `<div class="feedback show wrong">❌ 回答错误。你的答案：${yourText}，正确答案：${correctText}</div>`;
+    }
+    // 显示解析
+    if (q.explanation) {
+      feedbackHtml += `<div class="feedback show" style="background:var(--gray-50);color:var(--gray-700);margin-top:8px;">💡 解析：${escapeHtml(q.explanation)}</div>`;
+    }
+  }
+
+  let multiConfirmHtml = '';
+  if (isMulti && !state.answered && state.selectedOptions.length > 0) {
+    multiConfirmHtml = `<div class="multi-confirm show"><button class="btn btn-primary btn-block" id="btn-confirm-multi">✅ 确认提交（多选）</button></div>`;
+  } else if (isMulti && !state.answered) {
+    multiConfirmHtml = `<div class="multi-confirm show"><button class="btn btn-block" style="background:var(--gray-100);color:var(--gray-500);cursor:default;" disabled>请选择至少一个选项</button></div>`;
+  }
+
+  return `
+    <div class="app">
+      <div class="header" style="position:sticky;top:0;">
+        <h1>${state.currentBatch[state.currentIndex].subject}</h1>
+        <div class="progress-bar" style="margin-top:8px;"><div class="progress-fill" style="width:${progress}%"></div></div>
+        <div class="subtitle" style="margin-top:6px;">第 ${state.currentIndex + 1} / ${state.currentBatch.length} 题</div>
+      </div>
+      <div class="question-card">
+        <div class="question-header">
+          <span class="question-type ${q.type === 'multi' ? 'type-multi' : q.type === 'single' ? 'type-single' : 'type-unknown'}">${q.type === 'multi' ? '多选题' : q.type === 'single' ? '单选题' : '未知'}</span>
+          <span class="question-meta">ID: ${q.id}</span>
+        </div>
+        <div class="question-body">
+          <div class="question-text">${escapeHtml(q.question)}</div>
+          ${q.chapter ? `<div class="question-chapter">📄 ${escapeHtml(q.chapter)}</div>` : ''}
+          <div class="options-list">${optionsHtml}</div>
+          ${feedbackHtml}
+          ${multiConfirmHtml}
+        </div>
+      </div>
+    </div>
+    <div class="bottom-bar">
+      <button class="btn btn-primary" id="btn-next" ${!state.answered?'disabled style="opacity:0.5;cursor:default"':''}>
+        ${state.currentIndex < state.currentBatch.length - 1 ? '下一题 →' : '查看结果'}
+      </button>
+      <button class="btn btn-danger btn-sm" id="btn-quit">退出</button>
+    </div>
+  `;
+}
+
+function renderResult() {
+  const batch = state.currentBatch;
+  const total = batch.length;
+  const correct = batch.filter(q => q._result === 'correct').length;
+  const wrong = total - correct;
+  const rate = total > 0 ? Math.round(correct / total * 100) : 0;
+
+  let wrongListHtml = '';
+  if (wrong > 0) {
+    wrongListHtml = batch.filter(q => q._result === 'wrong').slice(0, 20).map(q => {
+      const correctText = q.correctOptions.map(i => LABELS[i]).join(', ');
+      const yourText = (q._yourAnswer || []).map(i => LABELS[i]).join(', ') || '未作答';
+      return `<div class="wrong-item">
+        <div class="wi-header" onclick="this.parentElement.classList.toggle('open')">
+          <span class="wi-q">${escapeHtml(q.question.slice(0,60))}${q.question.length>60?'...':''}</span>
+          <span>▼</span>
+        </div>
+        <div class="wi-body">
+          <div>题目：${escapeHtml(q.question)}</div>
+          ${q.options.map((o,i) => `<div>${LABELS[i]}. ${escapeHtml(o)}</div>`).join('')}
+          <div class="wi-answer">正确答案：${correctText}</div>
+          <div class="wi-your">你的答案：${yourText}</div>
+        </div>
+      </div>`;
+    }).join('');
+    if (wrong > 20) wrongListHtml += `<div style="text-align:center;padding:12px;color:var(--gray-500);">还有 ${wrong-20} 道错题，仅显示前20道</div>`;
+  }
+
+  return `
+    <div class="app">
+      <div class="header"><h1>📊 答题结果</h1></div>
+      <div class="result-card">
+        <div class="result-score">${rate}%</div>
+        <div class="result-label">正确率</div>
+        <div class="result-detail">
+          <div class="stat-item"><div class="num" style="color:var(--gray-900)">${total}</div><div class="label">总题数</div></div>
+          <div class="stat-item"><div class="num" style="color:var(--success)">${correct}</div><div class="label">正确</div></div>
+          <div class="stat-item"><div class="num" style="color:var(--danger)">${wrong}</div><div class="label">错误</div></div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;margin-bottom:20px;">
+        <button class="btn btn-primary btn-block" id="btn-retry">🔄 再来一轮</button>
+        <button class="btn btn-success btn-block" id="btn-home">🏠 返回首页</button>
+      </div>
+      ${wrong > 0 ? `<h3 style="margin-bottom:12px;font-size:15px;">❌ 错题回顾 (${wrong}题)</h3>${wrongListHtml}` : '<div class="empty-state"><div class="icon">🎉</div><p>全部正确，太棒了！</p></div>'}
+    </div>
+  `;
+}
+
+function renderWrongBook() {
+  const wrongs = state.wrongBook[state.subject] || [];
+  let html = `
+    <div class="app">
+      <div class="header"><h1>❌ 错题本</h1><div class="subtitle">${wrongs.length} 道错题</div></div>
+      <div class="tab-bar" id="wrong-tabs">
+        <div class="tab-item ${state.subject==='law'?'active':''}" data-wrong-subject="law">法规 (${state.wrongBook.law.length})</div>
+        <div class="tab-item ${state.subject==='comprehensive'?'active':''}" data-wrong-subject="comprehensive">综合 (${state.wrongBook.comprehensive.length})</div>
+        <div class="tab-item ${state.subject==='practice'?'active':''}" data-wrong-subject="practice">实务 (${state.wrongBook.practice.length})</div>
+      </div>
+  `;
+  if (wrongs.length === 0) {
+    html += `<div class="empty-state"><div class="icon">✨</div><p>暂无错题，继续保持！</p></div>`;
+  } else {
+    html += wrongs.map(w => {
+      const correctText = w.correctOptions.map(i => LABELS[i]).join(', ');
+      const yourText = (w.yourAnswer || []).map(i => LABELS[i]).join(', ') || '未作答';
+      return `<div class="wrong-item">
+        <div class="wi-header" onclick="this.parentElement.classList.toggle('open')">
+          <span class="wi-q">${escapeHtml(w.question.slice(0,60))}${w.question.length>60?'...':''}</span>
+          <span>▼</span>
+        </div>
+        <div class="wi-body">
+          <div>${escapeHtml(w.question)}</div>
+          ${w.options.map((o,i) => `<div>${LABELS[i]}. ${escapeHtml(o)}</div>`).join('')}
+          <div class="wi-answer">正确答案：${correctText}</div>
+          <div class="wi-your">你的答案：${yourText}</div>
+          <button class="btn btn-sm btn-success" style="margin-top:8px;" onclick="removeWrong('${w.subjectKey}',${w.id})">✅ 已掌握，移出错题本</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+  html += `<div style="margin-top:20px;"><button class="btn btn-primary btn-block" id="btn-back-home">🏠 返回首页</button></div></div>`;
+  return html;
+}
+
+// ===== 事件绑定 =====
+function bindEvents() {
+  // 首页
+  const btnStart = document.getElementById('btn-start');
+  if (btnStart) btnStart.onclick = () => startQuiz(false);
+
+  const btnWrong = document.getElementById('btn-wrong');
+  if (btnWrong) btnWrong.onclick = () => { state.view = 'wrong'; render(); };
+
+  const btnWrongQuiz = document.getElementById('btn-wrong-quiz');
+  if (btnWrongQuiz) btnWrongQuiz.onclick = () => startQuiz(true);
+
+  const btnClearStats = document.getElementById('btn-clear-stats');
+  if (btnClearStats) btnClearStats.onclick = () => {
+    if (confirm('确定重置所有统计数据吗？')) {
+      state.stats = {
+        law: { total: state.stats.law.total, correct: 0, wrong: 0, count: 0 },
+        comprehensive: { total: state.stats.comprehensive.total, correct: 0, wrong: 0, count: 0 },
+        practice: { total: state.stats.practice.total, correct: 0, wrong: 0, count: 0 },
+      };
+      state.todayCount = 0;
+      saveState(); render();
+      showToast('统计已重置');
+    }
+  };
+
+  const btnClearWrong = document.getElementById('btn-clear-wrong');
+  if (btnClearWrong) btnClearWrong.onclick = () => {
+    if (confirm('确定清空所有错题吗？')) {
+      state.wrongBook = { law: [], comprehensive: [], practice: [] };
+      saveState(); render();
+      showToast('错题已清空');
+    }
+  };
+
+  // 科目切换
+  document.querySelectorAll('[data-subject]').forEach(el => {
+    el.onclick = () => { state.subject = el.dataset.subject; render(); };
+  });
+  document.querySelectorAll('[data-wrong-subject]').forEach(el => {
+    el.onclick = () => { state.subject = el.dataset.wrongSubject; render(); };
+  });
+
+  // 设置变更
+  const modeSelect = document.getElementById('mode-select');
+  if (modeSelect) modeSelect.onchange = () => { state.mode = modeSelect.value; saveState(); };
+  const batchSelect = document.getElementById('batch-select');
+  if (batchSelect) batchSelect.onchange = () => { state.batchSize = parseInt(batchSelect.value); saveState(); };
+
+  // 答题页面
+  document.querySelectorAll('.option-item:not(.disabled)').forEach(el => {
+    el.onclick = () => handleOptionClick(parseInt(el.dataset.index));
+  });
+
+  const btnConfirm = document.getElementById('btn-confirm-multi');
+  if (btnConfirm) btnConfirm.onclick = () => submitAnswer();
+
+  const btnNext = document.getElementById('btn-next');
+  if (btnNext && !btnNext.disabled) btnNext.onclick = () => nextQuestion();
+
+  const btnQuit = document.getElementById('btn-quit');
+  if (btnQuit) btnQuit.onclick = () => { state.view = 'home'; render(); };
+
+  // 结果页
+  const btnRetry = document.getElementById('btn-retry');
+  if (btnRetry) btnRetry.onclick = () => startQuiz(false);
+  const btnHome = document.getElementById('btn-home');
+  if (btnHome) btnHome.onclick = () => { state.view = 'home'; render(); };
+  const btnBackHome = document.getElementById('btn-back-home');
+  if (btnBackHome) btnBackHome.onclick = () => { state.view = 'home'; render(); };
+}
+
+// ===== 答题逻辑 =====
+async function startQuiz(wrongOnly) {
+  await loadQuestions(state.subject);
+  let pool;
+
+  if (wrongOnly) {
+    const subjectKey = state.subject;
+    pool = (state.wrongBook[subjectKey] || []).map(w => {
+      // 从主题库找完整题目
+      const full = state.questions.find(q => q.id === w.id);
+      return full || w;
+    }).filter(q => q && q.options && q.options.length > 0);
+    if (pool.length === 0) {
+      showToast('该科目暂无错题');
+      return;
+    }
+  } else {
+    pool = getQuestionPool(state.subject, state.mode);
+  }
+
+  if (pool.length === 0) {
+    showToast('没有符合条件的题目');
+    return;
+  }
+
+  state.currentBatch = shuffle(pool).slice(0, Math.min(state.batchSize, pool.length));
+  state.currentIndex = 0;
+  state.selectedOptions = [];
+  state.answered = false;
+  state.view = 'quiz';
+  render();
+}
+
+function handleOptionClick(index) {
+  if (state.answered) return;
+  const q = state.currentBatch[state.currentIndex];
+  if (q.type === 'multi') {
+    // 多选：切换选中状态
+    const idx = state.selectedOptions.indexOf(index);
+    if (idx >= 0) state.selectedOptions.splice(idx, 1);
+    else state.selectedOptions.push(index);
+  } else {
+    // 单选：直接选中并提交
+    state.selectedOptions = [index];
+    submitAnswer();
+    return;
+  }
+  render();
+}
+
+function submitAnswer() {
+  if (state.answered || state.selectedOptions.length === 0) return;
+  state.answered = true;
+  const q = state.currentBatch[state.currentIndex];
+  const isCorrect = arraysEqual(state.selectedOptions.sort(), [...q.correctOptions].sort());
+
+  // 更新统计
+  const key = state.subject;
+  state.stats[key].count++;
+  state.todayCount++;
+  if (isCorrect) {
+    state.stats[key].correct++;
+    q._result = 'correct';
+  } else {
+    state.stats[key].wrong++;
+    q._result = 'wrong';
+    q._yourAnswer = [...state.selectedOptions];
+    // 加入错题本（去重）
+    const subjectKey = key;
+    const wrongPool = state.wrongBook[subjectKey];
+    if (!wrongPool.find(w => w.id === q.id)) {
+      wrongPool.push({
+        id: q.id,
+        question: q.question,
+        options: q.options,
+        correctOptions: q.correctOptions,
+        yourAnswer: [...state.selectedOptions],
+        subjectKey: subjectKey,
+        type: q.type,
+        chapter: q.chapter || '',
+      });
+    }
+  }
+
+  saveState();
+  render();
+}
+
+function nextQuestion() {
+  if (state.currentIndex < state.currentBatch.length - 1) {
+    state.currentIndex++;
+    state.selectedOptions = [];
+    state.answered = false;
+    render();
+  } else {
+    state.view = 'result';
+    render();
+  }
+}
+
+function removeWrong(subjectKey, qid) {
+  const pool = state.wrongBook[subjectKey];
+  const idx = pool.findIndex(w => w.id === qid);
+  if (idx >= 0) pool.splice(idx, 1);
+  saveState();
+  showToast('已从错题本移除');
+  render();
+}
+
+// ===== 工具函数 =====
+function arraysEqual(a, b) {
+  if (a.length !== b.length) return false;
+  return a.every((v, i) => v === b[i]);
+}
+
+function escapeHtml(str) {
+  if (!str) return '';
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ===== 初始化 =====
+async function init() {
+  loadState();
+  await loadQuestions('law');
+  await loadQuestions('comprehensive');
+  await loadQuestions('practice');
+  state.view = 'home';
+  render();
+}
+
+init();
+</script>
+</body>
+</html>
